@@ -32,7 +32,7 @@ RSpec.describe Adyen::AdyenError do
         'response',
         'message',
         'code'
-      ).to_s).to eq("Adyen::AdyenError code:code, msg:message, response:response, request:#{@shared_values[:request]}")
+      ).to_s).to eq('Adyen::AdyenError code:code, msg:message')
     end
     it 'skips the null properties' do
       expect(Adyen::AdyenError.new(
@@ -40,7 +40,7 @@ RSpec.describe Adyen::AdyenError do
         nil,
         nil,
         'code'
-      ).to_s).to eq("Adyen::AdyenError code:code, request:#{@shared_values[:request]}")
+      ).to_s).to eq('Adyen::AdyenError code:code')
     end
     it 'uses the proper error class name' do
       expect(Adyen::PermissionError.new(
@@ -50,8 +50,16 @@ RSpec.describe Adyen::AdyenError do
         '{"header": "1"}',
         "https://kyc-test.adyen.com"
       ).to_s).to eq(
-        "Adyen::PermissionError code:403, msg:message, url:https://kyc-test.adyen.com, header:{\"header\": \"1\"}, response:response, request:#{@shared_values[:request]}"
+        'Adyen::PermissionError code:403, msg:message, url:https://kyc-test.adyen.com'
       )
+    end
+  end
+  describe '#message' do
+    it 'leaves the request, response and headers out' do
+      error = Adyen::AdyenError.new(@shared_values[:request], 'response', 'message', 'code', '{"header": "1"}')
+
+      expect(error.message).not_to include('John Smith', 'response', 'header')
+      expect(error.request[:paymentMethod][:holderName]).to eq('John Smith')
     end
   end
   describe '#masking' do
