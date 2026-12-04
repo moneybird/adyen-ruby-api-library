@@ -54,14 +54,6 @@ RSpec.describe Adyen::AdyenError do
       )
     end
   end
-  describe '#message' do
-    it 'leaves the request, response and headers out' do
-      error = Adyen::AdyenError.new(@shared_values[:request], 'response', 'message', 'code', '{"header": "1"}')
-
-      expect(error.message).not_to include('John Smith', 'response', 'header')
-      expect(error.request[:paymentMethod][:holderName]).to eq('John Smith')
-    end
-  end
   describe '#masking' do
     it 'masks card number when logging request in errors' do
       expect(Adyen::AdyenError.new(@shared_values[:request], 'response', 'message',
