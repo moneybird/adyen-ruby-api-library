@@ -18,14 +18,12 @@ module Adyen
       # Faraday `Headers` object. Convert first before parsing
       header = JSON.parse(header.to_json, object_class: HashWithAccessors)
 
-      # components of formatted error message
+      # The request, response and headers can hold personal data and stay out of the message,
+      # which ends up in error reporting. They remain available as attributes.
       attributes = {
         code: code,
         msg: msg,
-        url: url,
-        header: header,
-        response: response,
-        request: request
+        url: url
       }.select { |_k, v| v }.map { |k, v| "#{k}:#{v}" }.join(', ')
       message = "#{self.class.name} #{attributes}"
       super(message)
